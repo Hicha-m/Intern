@@ -2,6 +2,7 @@
 
 import json
 import sys
+from collections import deque
 from decimal import Decimal, InvalidOperation
 
 
@@ -31,6 +32,41 @@ def observe_indeed_response(response):
         return not search["results"] and not search["pageInfo"].get("nextCursor")
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
         raise UpstreamError("jobspy_upstream_invalid_response") from exc
+
+
+class ProxyPool:
+    """Send each request through the next proxy and drop those that stop answering."""
+
+    def __init__(self, session, urls):
+        from requests.adapters import HTTPAdapter, Retry
+
+        self.urls = deque(urls)
+        self.send = session.request
+        # Same retries as JobSpy on HTTP errors; a dead proxy is replaced instead.
+        retries = Retry(
+            total=3,
+            connect=0,
+            read=0,
+            status_forcelist=[429, 500, 502, 503, 504],
+            backoff_factor=5,
+        )
+        session.mount("https://", HTTPAdapter(max_retries=retries))
+        session.request = self.request
+
+    def request(self, method, url, **kwargs):
+        from requests.exceptions import ConnectionError, Timeout
+
+        while self.urls:
+            proxy = self.urls[0]
+            kwargs["proxies"] = {"http": proxy, "https": proxy}
+            try:
+                response = self.send(method, url, **kwargs)
+            except (ConnectionError, Timeout):
+                self.urls.popleft()
+                continue
+            self.urls.rotate(-1)
+            return response
+        raise UpstreamError("jobspy_proxies_exhausted")
 
 
 def capture_compensation(adapter, site):
@@ -103,6 +139,9 @@ def main():
     options = json.load(sys.stdin)
     site = options["site"]
     adapter = {"linkedin": LinkedIn, "indeed": Indeed, "glassdoor": Glassdoor}[site]()
+    pool = None
+    if options.get("proxies"):
+        pool = ProxyPool(adapter.session, options["proxies"])
     salary_sources = capture_compensation(adapter, site)
     empty_confirmed = False
     if site == "indeed":
@@ -133,6 +172,9 @@ def main():
             request_timeout=15,
         )
     )
+    # JobSpy swallows the error and returns no job: tell it apart from an empty search.
+    if pool and not pool.urls and not result.jobs:
+        raise UpstreamError("jobspy_proxies_exhausted")
     rows = []
     for job in result.jobs[: options["limit"]]:
         location = job.location

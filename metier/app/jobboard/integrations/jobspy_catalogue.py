@@ -1,10 +1,14 @@
 """Bounded JobSpy reads and conservative normalization of public job records."""
 
 import json
+import os
 import re
 import subprocess
 import sys
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
+
+from system_proxy.client import get_proxies
+from system_proxy.d1_storage import D1Error
 
 from .greenhouse_catalogue import CatalogueImportError
 from .linkedin_discovery import COUNTRIES
@@ -15,6 +19,26 @@ SITES = ("linkedin", "indeed", "glassdoor")
 PAGE_SIZE = 20
 MAX_OFFSET = 200
 TIMEOUT = 180
+MAX_PROXIES = 10
+
+
+def linkedin_proxies():
+    """Proxies recently verified on LinkedIn, or None when the option is off.
+
+    Without a verified proxy the query is postponed: never a silent direct request.
+    """
+    if os.getenv("LINKEDIN_PROXIES", "false").lower() != "true":
+        return None
+    try:
+        # JobSpy reads LinkedIn with requests, which needs an extra for SOCKS.
+        proxies = get_proxies(
+            "www.linkedin.com", limit=MAX_PROXIES, protocol="http", only_verified=True
+        )
+    except (D1Error, ValueError) as exc:
+        raise CatalogueImportError("proxy_store_unavailable") from exc
+    if not proxies:
+        raise CatalogueImportError("no_verified_proxy")
+    return [proxy.url for proxy in proxies]
 
 
 def collect(site, country, term, offset=0, limit=PAGE_SIZE, *, contract_type=None):
@@ -37,6 +61,7 @@ def collect(site, country, term, offset=0, limit=PAGE_SIZE, *, contract_type=Non
         "offset": offset,
         "limit": limit,
         "contract_type": contract_type,
+        "proxies": linkedin_proxies() if site == "linkedin" else None,
     }
     try:
         result = subprocess.run(
@@ -58,11 +83,11 @@ def collect(site, country, term, offset=0, limit=PAGE_SIZE, *, contract_type=Non
     except ValueError as exc:
         raise CatalogueImportError("jobspy_invalid_response") from exc
     confirmed_empty = False
+    if isinstance(rows, dict) and rows.get("error"):
+        error = CatalogueImportError(rows["error"])
+        error.retry_after = rows.get("retry_after")
+        raise error
     if isinstance(rows, dict) and site == "indeed":
-        if rows.get("error"):
-            error = CatalogueImportError(rows["error"])
-            error.retry_after = rows.get("retry_after")
-            raise error
         confirmed_empty = rows.get("empty_confirmed") is True
         rows = rows.get("rows")
     if (

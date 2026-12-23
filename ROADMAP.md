@@ -56,7 +56,7 @@ collecte si le gain est mesuré, sans prérequis pour les fonctionnalités produ
 | E8 | Recette et mise en production de chaque livraison | E5 pour le MVP ; critères de la fonction activée ensuite | À faire à chaque livraison |
 | E6 | RAG d’analyse du marché | E5 | À faire, priorité produit 4 |
 | E7 | Comparaison des compétences du candidat | E5 ; E6 non requis pour une comparaison SQL | À faire, priorité produit 5 |
-| E3 | Pool de proxys et rotation JobSpy/LinkedIn optionnels | E2 ; après les fonctionnalités produit prioritaires | Reporté, optimisation secondaire |
+| E3 | Pool de proxys et rotation JobSpy/LinkedIn optionnels | E2 ; après les fonctionnalités produit prioritaires | E3.4a branchée, désactivée par défaut ; gain à mesurer |
 
 **MVP** : audit E0 utile au périmètre, E1, socle nécessaire E2, E4 et E5,
 puis recette et mise en production E8. Les comparaisons de dépôts et extensions
@@ -207,6 +207,7 @@ notamment pour LinkedIn, sans considérer la rotation comme une garantie de succ
 - [ ] E3.2 — Tester protocole, disponibilité, HTTPS, latence et validité par destination ; expirer les anciens contrôles et refuser les adresses réseau internes issues des listes externes.
 - [ ] E3.3 — Implémenter score de santé, sélection, rotation, affinité de session, quarantaine et revalidation avec limites de concurrence.
 - [ ] E3.4 — Brancher le pool sur les adaptateurs JobSpy réellement utilisés ; vérifier le support au commit épinglé avant de décider mise à jour ou fork.
+- [x] E3.4a — Lire dans la base D1 de [system-proxy](https://github.com/Hicha-m/system-proxy) les proxies vérifiés sur LinkedIn et les transmettre à JobSpy, sur option. Collecte, contrôle, score et expiration restent dans system-proxy. Tests simulés ; campagne LinkedIn réelle à faire. [Guide](docs/exploitation/PROXYS.md).
 - [ ] E3.5 — Ajouter supervision : capacité saine, rendement par source, causes d’échec, 429, coût et alertes ; différer les tâches sans proxy disponible.
 
 Acceptation : un proxy défaillant est écarté puis revalidé ; un proxy sain pour une
@@ -227,4 +228,4 @@ exposer les données privées du candidat. Les seuils salariaux du PRD s’appli
 aux seules populations comparables, jamais aux estimations ou valeurs manquantes.
 Les jeux annotés et cibles de qualité E0.4/E4 restent ouverts ; le panel devra
 signaler cette limite. Les reprises historiques E4.5 restent à préparer avant
-une recette sur corpus réel. Les proxys restent reportés.
+une recette sur corpus réel. Les proxys restent optionnels et désactivés par défaut.

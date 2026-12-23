@@ -89,7 +89,12 @@ services:
     profiles: [app]
     restart: unless-stopped
     command: [".venv/bin/python", "app/manage.py", "run_jobspy_worker", "--poll-interval", "30", "--limit", "1"]
-    environment: *app_environment
+    environment:
+      <<: *app_environment
+      LINKEDIN_PROXIES: ${LINKEDIN_PROXIES:-false}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_D1_DATABASE_ID: ${CLOUDFLARE_D1_DATABASE_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
     depends_on:
       db:
         condition: service_healthy

@@ -144,6 +144,15 @@ publiques restent désactivées par défaut jusqu’à évaluation ; aucune requ
 authentifiée ni donnée candidat ne traverse ces proxys. Refuser les endpoints
 privés, loopback et link-local des listes externes, y compris après résolution DNS.
 
+Décision du 23 décembre 2026 : ce pipeline vit dans le dépôt
+[system-proxy](https://github.com/Hicha-m/system-proxy), réutilisable par d’autres
+projets. Intern n’a ni pool ni table de proxys : la dépendance `system-proxy`,
+épinglée sur un commit, lit les proxies vérifiés dans Cloudflare D1. L’option
+`LINKEDIN_PROXIES` active ce mode pour LinkedIn seulement. JobSpy, au commit
+épinglé, n’accepte pas SOCKS4 et garde un proxy en panne dans sa rotation ; le
+runner gère donc lui-même la rotation, avec des proxies HTTP. Voir le
+[guide](docs/exploitation/PROXYS.md).
+
 ## 7. Statistiques et RAG
 
 Les calculs suivent les dénominateurs et règles du PRD. Commencer avec SQL indexé,

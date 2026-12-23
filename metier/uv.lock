@@ -481,6 +481,7 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "pypdf" },
     { name = "python-jobspy" },
+    { name = "system-proxy" },
 ]
 
 [package.dev-dependencies]
@@ -500,6 +501,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.6" },
     { name = "pypdf", specifier = ">=6,<7" },
     { name = "python-jobspy", git = "https://github.com/speedyapply/JobSpy?rev=7f0ff3ab25a4a4cd204af421cf6378ede3da5569" },
+    { name = "system-proxy", git = "https://github.com/Hicha-m/system-proxy?rev=6390f746c91a10ebfc250544dce7b8d3aa1d4e95" },
 ]
 
 [package.metadata.requires-dev]
@@ -1022,6 +1024,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/5f/d3/3f06a1006f2261d13
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d9/50/f00935da0ec7cbf325f8dc4f772ae46fbc7b672dd62876e73f0a94adda57/sqlparse-0.6.0-py3-none-any.whl", hash = "sha256:b861c0288ce2fa56209a9a6412d2e066ac664b3873b89c26c9d8415e8e32996f", size = 50070, upload-time = "2026-08-13T19:16:04.062Z" },
 ]
+
+[[package]]
+name = "system-proxy"
+version = "0.1.0"
+source = { git = "https://github.com/Hicha-m/system-proxy?rev=6390f746c91a10ebfc250544dce7b8d3aa1d4e95#6390f746c91a10ebfc250544dce7b8d3aa1d4e95" }
 
 [[package]]
 name = "types-pyyaml"
