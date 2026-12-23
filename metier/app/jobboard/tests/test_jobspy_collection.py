@@ -93,6 +93,8 @@ class JobSpyNormalizationTests(SimpleTestCase):
         options = json.loads(run.call_args.kwargs["input"])
         self.assertEqual(options["offset"], 20)
         self.assertEqual(run.call_args.kwargs["timeout"], 180)
+        module = "jobboard/integrations/jobspy_runner.py"
+        self.assertTrue((run.call_args.kwargs["cwd"] / module).is_file())
         self.assertNotIn("hours_old", options)
         with self.assertRaises(CatalogueImportError):
             collect("linkedin", "US", "internship")

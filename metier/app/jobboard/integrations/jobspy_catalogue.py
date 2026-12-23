@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
 from system_proxy.client import get_proxies
@@ -20,6 +21,7 @@ PAGE_SIZE = 20
 MAX_OFFSET = 200
 TIMEOUT = 180
 MAX_PROXIES = 10
+APP_ROOT = Path(__file__).resolve().parents[2]
 
 
 def linkedin_proxies():
@@ -67,6 +69,7 @@ def collect(site, country, term, offset=0, limit=PAGE_SIZE, *, contract_type=Non
         result = subprocess.run(
             [sys.executable, "-m", "jobboard.integrations.jobspy_runner"],
             input=json.dumps(options),
+            cwd=APP_ROOT,  # `python -m` finds jobboard from there, wherever we started
             capture_output=True,
             text=True,
             timeout=TIMEOUT,
