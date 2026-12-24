@@ -159,6 +159,7 @@ def main():
             site_type=[Site(site)],
             search_term=options["term"],
             location=options["location"],
+            distance=options.get("distance"),
             country=Country.from_string(options["country_name"]),
             job_type=JobType.INTERNSHIP
             if options.get("contract_type") == "internship"

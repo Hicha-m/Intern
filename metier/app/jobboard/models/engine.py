@@ -246,6 +246,8 @@ class DiscoveryQuery(models.Model):
     language = models.CharField(max_length=8)
     domain = models.CharField(max_length=80, default="all")
     term = models.CharField(max_length=240, blank=True)
+    # JobSpy only: blank means the whole country.
+    location = models.CharField(max_length=120, blank=True)
     enabled = models.BooleanField(default=True)
     auto_activate = models.BooleanField(default=False)
     cursor = models.CharField(max_length=80, blank=True)
@@ -262,7 +264,7 @@ class DiscoveryQuery(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["provider", "country", "language", "domain", "term"],
+                fields=["provider", "country", "language", "domain", "term", "location"],
                 name="engine_discovery_query_unique",
             )
         ]

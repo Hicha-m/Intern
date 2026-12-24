@@ -28,7 +28,7 @@ def begin_attempt(query, token):
         cursor_after=query.cursor,
         request={
             field: getattr(query, field)
-            for field in ("provider", "country", "language", "domain", "term")
+            for field in ("provider", "country", "language", "domain", "term", "location")
         },
     )
 

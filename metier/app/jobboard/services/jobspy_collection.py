@@ -34,18 +34,21 @@ from jobboard.services.discovery_attempts import (
 )
 
 
-def seed_queries(countries, sites):
+def seed_queries(countries, sites, *, terms=None, location=""):
     from jobboard.services.employment_scope import ROLE_QUERIES
 
     for country in countries:
         if country not in COUNTRIES or any(site not in SITES for site in sites):
             raise ValueError("invalid_jobspy_query")
+        if location and len(countries) > 1:
+            raise ValueError("location_needs_one_country")
         _, language, _ = COUNTRIES[country]
         for site in sites:
-            for term in ROLE_QUERIES:
+            for term in terms or ROLE_QUERIES:
                 DiscoveryQuery.objects.get_or_create(
                     provider="jobspy_" + site, country=country,
                     language=language, domain="all", term=term,
+                    location=location,
                     defaults={"auto_activate": True},
                 )
 
@@ -246,6 +249,7 @@ def run_queries(limit=1, query_id=None):
                 query.country,
                 query.term,
                 offset,
+                location=query.location,
             )
             with transaction.atomic():
                 locked = DiscoveryQuery.objects.select_for_update().get(pk=query.pk)
@@ -298,6 +302,8 @@ def run_queries(limit=1, query_id=None):
             }
             if code == "jobspy_empty_unconfirmed":
                 updates["next_run_at"] = timezone.now() + timedelta(hours=12)
+                # Past the last page of a small search: start again from the first.
+                updates["cursor"] = ""
             DiscoveryQuery.objects.filter(pk=query.pk, lease_token=token).update(
                 **updates
             )

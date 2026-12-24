@@ -22,6 +22,7 @@ MAX_OFFSET = 200
 TIMEOUT = 180
 PROXY_TIMEOUT = 300  # public proxies are slow; the query lease lasts 600 s
 MAX_PROXIES = 10
+LOCATION_RADIUS_MILES = 25  # around a city, about 40 km
 APP_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -44,7 +45,9 @@ def linkedin_proxies():
     return [proxy.url for proxy in proxies]
 
 
-def collect(site, country, term, offset=0, limit=PAGE_SIZE, *, contract_type=None):
+def collect(
+    site, country, term, offset=0, limit=PAGE_SIZE, *, location="", contract_type=None
+):
     if (
         site not in SITES
         or country not in COUNTRIES
@@ -52,6 +55,7 @@ def collect(site, country, term, offset=0, limit=PAGE_SIZE, *, contract_type=Non
         or not 1 <= limit <= PAGE_SIZE
         or not isinstance(term, str)
         or len(term) > 120
+        or len(location) > 120
         or contract_type not in (None, "internship")
     ):
         raise CatalogueImportError("invalid_jobspy_query")
@@ -59,7 +63,8 @@ def collect(site, country, term, offset=0, limit=PAGE_SIZE, *, contract_type=Non
     options = {
         "site": site,
         "term": term,
-        "location": name,
+        "location": location or name,
+        "distance": LOCATION_RADIUS_MILES if location else None,
         "country_name": "UK" if country == "GB" else name,
         "offset": offset,
         "limit": limit,

@@ -20,6 +20,10 @@ class Command(BaseCommand):
             choices=["linkedin", "indeed", "glassdoor"],
             default=["linkedin", "indeed"],
         )
+        parser.add_argument("--terms", nargs="+", help="Searches to seed.")
+        parser.add_argument(
+            "--location", default="", help="City to seed, searched within 40 km."
+        )
         parser.add_argument("--once", action="store_true")
         parser.add_argument("--limit", type=int, default=1)
         parser.add_argument("--query-id", type=int)
@@ -28,7 +32,12 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if options["seed_countries"]:
             try:
-                seed_queries(options["seed_countries"], options["sites"])
+                seed_queries(
+                    options["seed_countries"],
+                    options["sites"],
+                    terms=options["terms"],
+                    location=options["location"],
+                )
             except ValueError as exc:
                 raise CommandError(str(exc)) from exc
         while True:

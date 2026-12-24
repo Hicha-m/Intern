@@ -4,6 +4,7 @@ from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
@@ -96,6 +97,10 @@ class JobSpyNormalizationTests(SimpleTestCase):
         module = "jobboard/integrations/jobspy_runner.py"
         self.assertTrue((run.call_args.kwargs["cwd"] / module).is_file())
         self.assertNotIn("hours_old", options)
+        self.assertEqual((options["location"], options["distance"]), ("France", None))
+        collect("linkedin", "FR", "dev", location="Marseille")
+        options = json.loads(run.call_args.kwargs["input"])
+        self.assertEqual((options["location"], options["distance"]), ("Marseille", 25))
         with self.assertRaises(CatalogueImportError):
             collect("linkedin", "US", "internship")
 
@@ -118,6 +123,34 @@ class JobSpyCollectionTests(TestCase):
     def setUp(self):
         seed_queries(["FR"], ["linkedin"])
         self.query = DiscoveryQuery.objects.get(provider="jobspy_linkedin", term="software engineer")
+
+    @patch("jobboard.services.jobspy_collection.collect", return_value=[])
+    @patch("jobboard.management.commands.run_jobspy_worker.close_old_connections")
+    def test_seeded_place_reaches_the_search(self, _close, collect):
+        for _ in range(2):
+            call_command(
+                "run_jobspy_worker", "--once", "--seed-countries", "FR",
+                "--sites", "linkedin", "--terms", "devops", "software engineer",
+                "--location", "Marseille",
+            )
+        local = DiscoveryQuery.objects.filter(location="Marseille")
+        self.assertEqual(local.count(), 2)
+        run_queries(query_id=local.get(term="devops").pk)
+        self.assertEqual(collect.call_args.args[:3], ("linkedin", "FR", "devops"))
+        self.assertEqual(collect.call_args.kwargs, {"location": "Marseille"})
+        with self.assertRaises(ValueError):
+            seed_queries(["FR", "BE"], ["linkedin"], location="Marseille")
+
+    @patch(
+        "jobboard.services.jobspy_collection.collect",
+        side_effect=CatalogueImportError("jobspy_empty_unconfirmed"),
+    )
+    def test_empty_page_after_the_last_one_restarts_the_search(self, collect):
+        DiscoveryQuery.objects.filter(pk=self.query.pk).update(cursor="40")
+        run_queries(query_id=self.query.pk)
+        self.assertEqual(collect.call_args.args[3], 40)
+        self.query.refresh_from_db()
+        self.assertEqual(self.query.cursor, "")
 
     def test_ingestion_is_idempotent_across_queries_and_keeps_unknown(self):
         ingest(self.query, [record(), record()])
