@@ -34,6 +34,7 @@ class ProxySelectionTests(SimpleTestCase):
         options = self.options(return_value=[PROXY])
         self.assertEqual(options["proxies"], ["http://8.8.8.8:8080"])
         self.assertTrue(self.lookup.call_args.kwargs["only_verified"])
+        self.assertEqual(self.run.call_args.kwargs["timeout"], 300)
         self.assertIsNone(self.options(site="glassdoor")["proxies"])
         self.assertIsNone(self.options(enabled="false")["proxies"])
         self.lookup.assert_not_called()

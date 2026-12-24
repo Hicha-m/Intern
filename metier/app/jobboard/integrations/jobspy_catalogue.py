@@ -20,6 +20,7 @@ SITES = ("linkedin", "indeed", "glassdoor")
 PAGE_SIZE = 20
 MAX_OFFSET = 200
 TIMEOUT = 180
+PROXY_TIMEOUT = 300  # public proxies are slow; the query lease lasts 600 s
 MAX_PROXIES = 10
 APP_ROOT = Path(__file__).resolve().parents[2]
 
@@ -72,7 +73,7 @@ def collect(site, country, term, offset=0, limit=PAGE_SIZE, *, contract_type=Non
             cwd=APP_ROOT,  # `python -m` finds jobboard from there, wherever we started
             capture_output=True,
             text=True,
-            timeout=TIMEOUT,
+            timeout=PROXY_TIMEOUT if options["proxies"] else TIMEOUT,
             check=False,
         )
     except subprocess.TimeoutExpired as exc:
