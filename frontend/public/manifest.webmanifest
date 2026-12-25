@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Intern",
+  "short_name": "Intern",
+  "description": "Chercher un stage ou un emploi en informatique et suivre ses candidatures.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#f7f5ef",
+  "icons": [
+    { "src": "/icons/intern-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/intern-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/intern-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/intern-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Offres", "url": "/stages" },
+    { "name": "Candidatures", "url": "/candidatures" }
+  ]
+}
